@@ -1,0 +1,110 @@
+version: 2
+
+project_name: ime-privacy
+
+builds:
+  - id: app
+    main: .
+    binary: ime-privacy
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -mod=readonly
+      - -trimpath
+    ldflags:
+      - -s -w
+
+archives:
+  - formats: [zip]
+
+scoops:
+  - description: Change Microsoft Pinyin learning and cloud suggestion settings
+    homepage: https://github.com/Sn0wo2/ime-privacy
+    commit_author:
+      name: github-actions[bot]
+      email: 41898282+github-actions[bot]@users.noreply.github.com
+    skip_upload: '{{ if index .Env "SCOOP_TOKEN" }}auto{{ else }}true{{ end }}'
+    repository:
+      owner: Sn0wo2
+      name: situla
+      token: '{{ .Env.SCOOP_TOKEN }}'
+    directory: bucket
+
+winget:
+  - publisher: Sn0wo2
+    short_description: Change Microsoft Pinyin learning and cloud suggestion settings
+    homepage: https://github.com/Sn0wo2/ime-privacy
+    publisher_url: https://github.com/Sn0wo2
+    publisher_support_url: https://github.com/Sn0wo2/ime-privacy/issues
+    license: Not specified
+    skip_upload: '{{ if index .Env "WINGET_TOKEN" }}auto{{ else }}true{{ end }}'
+    repository:
+      owner: Sn0wo2
+      name: winget-pkgs
+      token: '{{ .Env.WINGET_TOKEN }}'
+      pull_request:
+        enabled: true
+        base:
+          owner: microsoft
+          name: winget-pkgs
+          branch: master
+
+chocolateys:
+  - project_url: https://github.com/Sn0wo2/ime-privacy
+    project_source_url: https://github.com/Sn0wo2/ime-privacy
+    package_source_url: https://github.com/Sn0wo2/ime-privacy/blob/main/.goreleaser.yml
+    bug_tracker_url: https://github.com/Sn0wo2/ime-privacy/issues
+    owners: Sn0wo2
+    authors: Sn0wo2
+    summary: Change Microsoft Pinyin learning and cloud suggestion settings
+    description: Change Microsoft Pinyin settings for the current Windows user without administrator rights.
+    tags: ime pinyin privacy
+    release_notes: https://github.com/Sn0wo2/ime-privacy/releases/tag/{{ .Tag }}
+    api_key: '{{ if not .Prerelease }}{{ index .Env "CHOCOLATEY_API_KEY" }}{{ end }}'
+
+snapshot:
+  version_template: "{{ .Version }}-next"
+
+changelog:
+  use: github
+  groups:
+    - title: 「Features」
+      regexp: "^.*feat(?:\\([^)]+\\))?:+.*$"
+    - title: 「Bug Fixes」
+      regexp: "^.*fix(?:\\([^)]+\\))?:+.*$"
+      order: 1
+    - title: 「Performance Improvements」
+      regexp: "^.*perf(?:\\([^)]+\\))?:+.*$"
+      order: 2
+    - title: 「Documentation」
+      regexp: "^.*docs(?:\\([^)]+\\))?:+.*$"
+      order: 3
+    - title: 「Maintenance & Chores」
+      regexp: "^.*chore(?:\\([^)]+\\))?:+.*$"
+      order: 4
+    - title: 「Code Refactoring」
+      regexp: "^.*refactor(?:\\([^)]+\\))?:+.*$"
+      order: 5
+    - title: 「Tests」
+      regexp: "^.*test(?:\\([^)]+\\))?:+.*$"
+      order: 6
+    - title: 「Dependency Updates」
+      regexp: "^.*deps(?:\\([^)]+\\))?:+.*$"
+      order: 7
+    - title: 「Others」
+      order: 999
+
+release:
+  prerelease: auto
+  replace_existing_artifacts: true
+  extra_files:
+    - glob: dist/*.nupkg
+  header: |
+    {{ if .Prerelease }}
+    > ⚠️ **WARNING: This is a pre-release version and is not recommended for production use.**
+    {{ end }}

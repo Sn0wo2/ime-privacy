@@ -1,0 +1,15 @@
+*.exe
+*.exe~
+*.dll
+*.test
+*.out
+coverage.*
+!coverage.go
+*.coverprofile
+profile.cov
+go.work
+go.work.sum
+.env
+.idea/
+.vscode/
+/dist/
